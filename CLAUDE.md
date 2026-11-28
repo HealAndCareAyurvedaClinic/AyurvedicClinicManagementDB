@@ -215,3 +215,24 @@ directory. See `one-off/README.md`.
 - **192 unnamed column defaults** make `baseline-schema.sql` single-use and schema diffs
   unstable. Naming them in `dbo/Tables` would fix both.
 - `.sqlproj` registers 26 of 53 files and is not a reliable index of anything.
+
+
+## Rules for agents working in this repo
+
+These add to the workspace-level agent rules; they don't replace anything above.
+
+- **Agents may** add a new `tenancy/NN-short-name.sql` (next number), register it in
+  `deploy/manifest.txt` in the right position, and regenerate the vocabulary reference with
+  `python .claude/skills/clinic-vocab/extract-vocabularies.py` when a coded column changes.
+- **Every migration** is idempotent (`IF EXISTS` / `IF NOT EXISTS` guards), refuses rather than
+  corrupts (`THROW 51000`-range errors when a precondition fails, as in `14-pharmacist-staff-type.sql`
+  and `15-link-doctor-to-staff.sql`), and adds `tenant_id` plus the right indexes to any new
+  tenant-scoped table.
+- **Additive first:** add columns, tables and CHECK values before anything else uses them;
+  removing or narrowing comes last, after the API and UI have stopped using it (see `three-repo-change`).
+- **Done** = `deploy/Apply-Database.ps1 -ValidateOnly` passes. That's the only mode an agent runs.
+- **Agents never** edit an existing migration, edit `deploy/baseline-schema.sql` or
+  `deploy/baseline-shared-data.sql` by hand, change `deploy/*.ps1`, touch `one-off/`, update
+  `dbo/Tables/` (stale), or connect to any database.
+- **Always tell the human** in the summary: "re-export `baseline-schema.sql` after applying
+  this migration to a database", because a stale baseline has already caused two outages.
