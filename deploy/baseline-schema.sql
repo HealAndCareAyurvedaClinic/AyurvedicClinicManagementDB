@@ -1,6 +1,6 @@
 /*
     Baseline table schema for AyurvedicClinicMgmt.
-    Generated 2026-11-28 14:24 from . by Export-BaselineSchema.ps1.
+    Generated 2026-11-28 18:45 from . by Export-BaselineSchema.ps1.
 
     Run this against an EMPTY Azure SQL database, then run
     deploy/Apply-Database.ps1 against the same database to apply the
@@ -1807,6 +1807,8 @@ CREATE TABLE [dbo].[clinic_settings](
 	[created_at] [datetime2](7) NOT NULL,
 	[updated_at] [datetime2](7) NULL,
 	[updated_by] [int] NULL,
+	[logo_position] [nvarchar](10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
+	[header_text_align] [nvarchar](10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,
  CONSTRAINT [PK_clinic_settings] PRIMARY KEY CLUSTERED 
 (
 	[setting_id] ASC
@@ -1848,17 +1850,41 @@ ALTER TABLE [dbo].[clinic_settings] ADD  CONSTRAINT [DF_clinic_settings_created]
 END
 
 GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_clinic_settings_logo_position]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[clinic_settings] ADD  CONSTRAINT [DF_clinic_settings_logo_position]  DEFAULT (N'Left') FOR [logo_position]
+END
+
+GO
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[DF_clinic_settings_text_align]') AND type = 'D')
+BEGIN
+ALTER TABLE [dbo].[clinic_settings] ADD  CONSTRAINT [DF_clinic_settings_text_align]  DEFAULT (N'Right') FOR [header_text_align]
+END
+
+GO
 IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_logo_height]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
 ALTER TABLE [dbo].[clinic_settings]  WITH CHECK ADD  CONSTRAINT [CK_clinic_settings_logo_height] CHECK  (([logo_height_mm]>(0) AND [logo_height_mm]<=(60)))
 GO
 IF  EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_logo_height]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
 ALTER TABLE [dbo].[clinic_settings] CHECK CONSTRAINT [CK_clinic_settings_logo_height]
 GO
+IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_logo_position]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
+ALTER TABLE [dbo].[clinic_settings]  WITH CHECK ADD  CONSTRAINT [CK_clinic_settings_logo_position] CHECK  (([logo_position]=N'Right' OR [logo_position]=N'Center' OR [logo_position]=N'Left'))
+GO
+IF  EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_logo_position]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
+ALTER TABLE [dbo].[clinic_settings] CHECK CONSTRAINT [CK_clinic_settings_logo_position]
+GO
 IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_template]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
 ALTER TABLE [dbo].[clinic_settings]  WITH CHECK ADD  CONSTRAINT [CK_clinic_settings_template] CHECK  (([prescription_template]=N'Preprinted' OR [prescription_template]=N'Compact' OR [prescription_template]=N'Centered' OR [prescription_template]=N'Classic'))
 GO
 IF  EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_template]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
 ALTER TABLE [dbo].[clinic_settings] CHECK CONSTRAINT [CK_clinic_settings_template]
+GO
+IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_text_align]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
+ALTER TABLE [dbo].[clinic_settings]  WITH CHECK ADD  CONSTRAINT [CK_clinic_settings_text_align] CHECK  (([header_text_align]=N'Right' OR [header_text_align]=N'Center' OR [header_text_align]=N'Left'))
+GO
+IF  EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_text_align]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
+ALTER TABLE [dbo].[clinic_settings] CHECK CONSTRAINT [CK_clinic_settings_text_align]
 GO
 IF NOT EXISTS (SELECT * FROM sys.check_constraints WHERE object_id = OBJECT_ID(N'[dbo].[CK_clinic_settings_top_margin]') AND parent_object_id = OBJECT_ID(N'[dbo].[clinic_settings]'))
 ALTER TABLE [dbo].[clinic_settings]  WITH CHECK ADD  CONSTRAINT [CK_clinic_settings_top_margin] CHECK  (([preprinted_top_margin_mm]>=(0) AND [preprinted_top_margin_mm]<=(150)))

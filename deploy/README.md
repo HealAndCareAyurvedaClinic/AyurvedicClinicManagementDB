@@ -68,7 +68,7 @@ It runs the three steps in the only order that works, refuses a database that al
 tables unless you pass `-Force`, and retries the first connection while a paused
 serverless database resumes — which it will, and which looks like a failure if you do not
 expect it. It finishes by counting what it made: 84 tables, 246 foreign keys, 99 catalogue
-rows, 24 recorded, 0 clinics.
+rows, 25 recorded, 0 clinics.
 
 By hand, the same three steps are:
 
@@ -83,11 +83,11 @@ creates its branch, roles, access groups, access levels and menu/screen grants.
 
 ### Why `-Baseline`, and why the seeds do not run
 
-`baseline-schema.sql` is scripted from a database that has already had all seventeen
+`baseline-schema.sql` is scripted from a database that has already had all eighteen
 tenancy migrations applied, so its schema *is* the post-migration schema. Replaying the migrations
 over it does not work and must not be attempted: `07-tenant-lifecycle.sql` backfills
 `status` from `is_active` and then drops `is_active`, so against a baseline where that
-column is already gone it fails outright. `-Baseline` records all twenty-four as applied
+column is already gone it fails outright. `-Baseline` records all twenty-five as applied
 without running any, which is the honest record — that schema has had them.
 
 **That record is only honest while the export keeps up with the migrations**, and this is
@@ -120,9 +120,9 @@ migration 17**, so it is two scripts behind again until the clinic-settings chan
 deployed to it.
 
 The re-exported baseline was rebuilt from scratch into an empty throwaway database on
-28 November, and again on 29 November after `17-clinic-settings.sql`, to prove it still
-builds one: **83 tables, 1259 columns, 246 foreign keys, 159 check constraints and 99
-catalogue rows**, with `clinic_settings` and `clinic_logos` present, `doctors.staff_id`
+28 November, and again after `17-clinic-settings.sql` and `18-letterhead-placement.sql`,
+to prove it still builds one: **83 tables, 1261 columns, 246 foreign keys, 161 check
+constraints and 99 catalogue rows**, with `clinic_settings` and `clinic_logos` present, `doctors.staff_id`
 present, `Pharmacist` allowed and no cascading delete left on `patients`. Those counts are
 the live database's exactly, less `dbo.schema_versions` and its five columns, which the
 exporter leaves out on purpose.
