@@ -106,7 +106,7 @@ it appears in `deploy/baseline-schema.sql` and not in `dbo/Tables/`.
 
 ## Column vocabularies are enforced here, and only here
 
-159 `CHECK` constraints across 30 columns restrict values to a fixed set, and **most are
+161 `CHECK` constraints across 32 columns restrict values to a fixed set, and **most are
 invisible to the API's OpenAPI document**. A value the API's own DTO accepts can still be
 rejected by the database.
 
@@ -149,10 +149,10 @@ sqlcmd -S <server> -d <database> -U <user> -P <pw> -C -b -h -1 -W -Q "SET NOCOUN
 
 ## ⚠️ Re-export `baseline-schema.sql` whenever you add a migration
 
-It is current as of **29 November 2026**: all 17 tenancy migrations, all 24 manifest
+It is current as of **28 November 2026**: all 18 tenancy migrations, all 25 manifest
 scripts, with `clinic_settings`, `clinic_logos`, `Pharmacist` and `doctors.staff_id` all
 in it. Rebuilt from scratch into an empty database that day to prove it still builds one —
-83 tables, 1259 columns, 246 foreign keys, 159 check constraints, 99 catalogue rows. Those
+83 tables, 1261 columns, 246 foreign keys, 161 check constraints, 99 catalogue rows. Those
 are the live counts less `dbo.schema_versions` and its five columns, which the exporter
 omits deliberately.
 
@@ -169,9 +169,8 @@ thirteen migrations, and every query touching `staff` failed with `Invalid colum
 was still missing 14 and 15 on 28 November, failing on `staff_id`, and had to have all
 three applied by hand.
 
-`sqldb-clinic-dev` is behind again by design rather than by accident: it has 22 of the 24
-manifest scripts, and 17 plus the Settings screen seed arrive when the clinic-settings
-change is deployed to it. The baseline in this repo is already ahead of it, which is the
+`sqldb-clinic-dev` is behind again by design rather than by accident: it has 24 of the 25
+manifest scripts, and 18 arrives when the letterhead-placement change is deployed to it. The baseline in this repo is already ahead of it, which is the
 right way round — the mistake is only ever the other way.
 
 So, **after adding `tenancy/NN-*.sql` and the manifest entry**, re-export — from a
